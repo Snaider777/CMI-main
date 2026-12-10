@@ -1,5 +1,5 @@
 import React from 'react';
-import './App.css';
+import './styles/App.css';
 import SidebarComponent from './components/global/SidebarComponent';
 import MainComponent from './components/global/MainComponent';
 import { BrowserRouter as Router } from 'react-router-dom';
