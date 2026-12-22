@@ -1,31 +1,10 @@
-import { useState, useEffect } from "react";
-import { Navigate  } from "react-router-dom";
-import { isAuthenticated } from "../api/auth"; 
-import Loading from "../components/Loading";
+import { Navigate, useLocation } from 'react-router-dom';
+import { useStore } from '../state/context';
 
-const PrivateRoute = ({ children }) => {
-    const [authChecked, setAuthChecked] = useState(false);
-    const [authenticated, setAuthenticated] = useState(false);
-    useEffect(() => {
-        const checkAuth = async () => {
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-            try {
-                const status = await isAuthenticated();
-                setAuthenticated(status);
-            } catch (error) {
-                console.error("Error comprobando autenticación:", error);
-            }
-            setAuthChecked(true);
-        };
-        checkAuth();
-    }, []);
-    if (!authChecked) {
-        return <Loading />;
-    }
-    if (!authenticated) {
-        return <Navigate to="/login" replace/>;
-    }
-    return children;
-};
-
-export default PrivateRoute;
+/** Sin sesión lleva a la entrada y recuerda a dónde iba la persona. */
+export default function PrivateRoute({ children }) {
+  const { user } = useStore();
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  return children;
+}

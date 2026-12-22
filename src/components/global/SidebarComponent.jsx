@@ -1,143 +1,172 @@
-import React from 'react';
-import '../../styles/SidebarStyle.css';
-import 'boxicons/css/boxicons.min.css';
-import { Link } from 'react-router-dom';
-import LOGO from '../../img/logoUSO.png';
-import user from '../../img/user.png';
+import { useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  Bell, ChartNoAxesColumn, CircleCheckBig, ChevronsLeft, KeyRound, ListChecks, ListTree, LogOut, Menu, Search,
+  Settings, UserPlus, UserRound, X,
+} from 'lucide-react';
+import { initials } from '../../lib/format';
+import { useSettings, useStore } from '../../state/context';
+import logo from '../../img/logo-uso.webp';
 
-function SidebarComponent() {
+const GROUPS = [
+  {
+    title: 'Seguimiento',
+    links: [
+      { to: '/', label: 'Inicio', icon: ListTree, end: true },
+      { to: '/panel', label: 'Panel', icon: ChartNoAxesColumn },
+    ],
+  },
+  {
+    title: 'Tareas',
+    links: [
+      { to: '/tareas/en-progreso', label: 'En progreso', icon: ListChecks },
+      { to: '/tareas/terminadas', label: 'Terminadas', icon: CircleCheckBig },
+    ],
+  },
+  {
+    title: 'Usuarios',
+    links: [
+      { to: '/usuarios/perfil', label: 'Mi perfil', icon: UserRound },
+      { to: '/usuarios/nuevo', label: 'Crear nuevo usuario', icon: UserPlus },
+      { to: '/usuarios/roles', label: 'Roles y permisos', icon: KeyRound },
+    ],
+  },
+];
+
+function NavItem({ to, label, icon, end, count, onNavigate, active }) {
+  const Icon = icon;
   return (
-    
-    <div className="SidebarComponent open">
-
-      {/*HEADER DEL SIDEBAR CON EL LOGO Y EL BOTON DE MENU - INICIO*/}
-      <div className="Header">
-        <div className="menu-btn">
-          <i className="bx bx-chevron-left"></i>
-        </div>
-        <div className="brand">
-          <img src={LOGO} alt="logo" />
-          <span>Admin</span>
-        </div>
-      </div>
-      {/*HEADER DEL SIDEBAR CON EL LOGO Y EL BOTON DE MENU - FIN*/}
-
-
-      {/*CONTENIDO DEL SIDEBAR - INICIO*/}
-      <div className="MenuContainer">
-
-        {/*BUSCADOR - INICIO*/}
-        <div className="search">
-          <i className="bx bx-search"></i>
-          <input type="search" placeholder="Search" />
-        </div>
-        {/*BUSCADOR - FIN*/}
-
-
-        {/*MENU - HOME INICIO*/}
-        <ul className="menu">
-          <li className="menu-item menu-item-static active">
-            <Link to="/" className="menu-link">
-              <i className="bx bx-home-alt-2"></i>
-              <span>Inicio</span>
-            </Link>
-          </li>
-          {/*MENU - HOME FIN*/}
-
-          {/*MENU - PANEL INICIO*/}
-          <li className="menu-item menu-item-static">
-            <Link to="/Dashboard" className="menu-link">
-              <i className="bx bx-bar-chart-alt-2"></i>
-              <span>Panel</span>
-            </Link>
-          </li>
-          {/*MENU - PANEL FIN*/}
-            
-          {/*MENU - USUARIOS INICIO*/}
-          <li className="menu-item menu-item-dropdown">
-            <div className="menu-link">
-              <i class='bx bx-user' ></i>
-              <span>Usuarios</span>
-              <i className="bx bx-chevron-down"></i>
-            </div>
-            <ul className="sub-menu">
-              <li>
-                <Link className="Sub-menu-link">Mi perfil</Link>
-              </li>
-              <li>
-                <Link className="Sub-menu-link">Crear nuevo usuario</Link>
-              </li>
-              <li>
-                <Link className="Sub-menu-link">Roles y Permisos</Link>
-              </li>
-            </ul>
-          </li>
-          {/*MENU - USUARIOS FIN*/}
-            
-
-          {/*MENU - TAREAS INICIO*/}
-          <li className="menu-item menu-item-dropdown">
-            <div className="menu-link">
-              <i className="bx bx-task"></i>
-              <span>Tareas</span>
-              <i className="bx bx-chevron-down"></i>
-            </div>
-            <ul className="sub-menu">
-              <li>
-                <Link className="Sub-menu-link">En progreso</Link>
-              </li>
-              <li>
-                <Link className="Sub-menu-link">Terminadas</Link>
-              </li>
-            </ul>
-          </li>
-          {/*MENU - TAREAS FIN*/}
-
-
-          
-        </ul>
-        {/*MENU - HOME FINAL*/}
-
-
-
-      </div>
-      {/*CONTENIDO DEL SIDEBAR - FIN*/}
-
-
-      {/*CONTENIDO DEL FOOTER - INICIO*/}
-      <div className="footer">
-        <ul className="menu">
-          <li className="menu-item menu-item-static">
-            <Link to="/" className="menu-link">
-              <i className="bx bx-bell"></i>
-              <span>Notificaciones</span>
-            </Link>
-          </li>
-          <li className="menu-item menu-item-static">
-            <Link to="/Dashboard" className="menu-link">
-              <i className="bx bx-cog"></i>
-              <span>Ajustes</span>
-            </Link>
-          </li>
-        </ul>
-        <div className="user">
-          <div className="user-img">
-            <img src={user} alt="" />
-          </div>
-          <div className="user-data">
-            <span className="name">Jonathan</span>
-            <span className="email">hola@uso.com</span>
-          </div>
-          <div className="user-icon">
-            <i className="bx bx-exit"></i>
-          </div>
-        </div>
-      </div>
-      {/*CONTENIDO DEL FOOTER - FIN*/}
-
-
-    </div>
+    <li>
+      <NavLink to={to} end={end} className={({ isActive }) => `nav-link ${isActive || active ? 'is-active' : ''}`} title={label} onClick={onNavigate}>
+        <Icon aria-hidden="true" />
+        <span className="nav-label">{label}</span>
+        {count > 0 && (
+          <span className="nav-count">
+            {count}
+            <span className="sr-only"> sin leer</span>
+          </span>
+        )}
+      </NavLink>
+    </li>
   );
 }
 
-export default SidebarComponent;
+function SidebarContent({ onNavigate, onSearch }) {
+  const { state, user, role, signOut } = useStore();
+  const { pathname } = useLocation();
+  const unread = state.notifications.filter((n) => !n.read).length;
+  return (
+    <>
+      <button type="button" className="search-button" onClick={onSearch} title="Buscar">
+        <Search aria-hidden="true" />
+        <span className="nav-label">Buscar</span>
+        <kbd className="nav-label">Ctrl K</kbd>
+      </button>
+      <nav aria-label="Principal" className="sidebar-nav">
+        {GROUPS.map((group) => (
+          <div key={group.title} className="nav-group">
+            <h2>{group.title}</h2>
+            <ul>
+              {group.links.map((link) => (
+                <NavItem key={link.to} {...link} onNavigate={onNavigate} active={link.to === '/' && pathname.startsWith('/objetivo')} />
+              ))}
+            </ul>
+          </div>
+        ))}
+        <ul className="nav-group nav-end">
+          <NavItem to="/notificaciones" label="Notificaciones" icon={Bell} count={unread} onNavigate={onNavigate} />
+          <NavItem to="/ajustes" label="Ajustes" icon={Settings} onNavigate={onNavigate} />
+        </ul>
+      </nav>
+      <div className="user-card">
+        <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
+        <span className="user-text">
+          <span className="user-name">{user.name}</span>
+          <span className="user-role">{role?.name}</span>
+        </span>
+        <button type="button" className="icon-button" onClick={signOut} aria-label="Salir" title="Salir">
+          <LogOut aria-hidden="true" />
+        </button>
+      </div>
+    </>
+  );
+}
+
+const Brand = () => (
+  <span className="brand">
+    <img src={logo} alt="" width="34" height="40" />
+    <span className="brand-text">
+      <strong>CMI</strong> <span>Universidad de Sonsonate</span>
+    </span>
+  </span>
+);
+
+export default function SidebarComponent({ onSearch }) {
+  const { settings, update } = useSettings();
+  const drawer = useRef(null);
+  const [open, setOpen] = useState(false);
+  const close = () => drawer.current?.close();
+
+  return (
+    <>
+      <header className={`sidebar ${settings.collapsed ? 'is-collapsed' : ''}`}>
+        <div className="sidebar-head">
+          <Brand />
+          <button
+            type="button"
+            className="icon-button collapse"
+            aria-label={settings.collapsed ? 'Ampliar el menú' : 'Reducir el menú'}
+            onClick={() => update({ collapsed: !settings.collapsed })}
+          >
+            <ChevronsLeft aria-hidden="true" />
+          </button>
+        </div>
+        <SidebarContent onSearch={onSearch} />
+      </header>
+
+      <header className="mobile-bar">
+        <Brand />
+        <button type="button" className="icon-button" aria-label="Buscar" onClick={onSearch}>
+          <Search aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Abrir el menú"
+          aria-expanded={open}
+          onClick={() => {
+            drawer.current.showModal();
+            setOpen(true);
+          }}
+        >
+          <Menu aria-hidden="true" />
+        </button>
+      </header>
+      <dialog
+        ref={drawer}
+        className="drawer"
+        aria-label="Menú"
+        onClose={() => setOpen(false)}
+        onPointerDown={(event) => event.target === drawer.current && close()}
+      >
+        {open && (
+          <div className="drawer-body">
+            <div className="sidebar-head">
+              <Brand />
+              <button type="button" className="icon-button" onClick={close} aria-label="Cerrar el menú">
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <SidebarContent
+              onNavigate={close}
+              onSearch={() => {
+                close();
+                onSearch();
+              }}
+            />
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

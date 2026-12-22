@@ -1,0 +1,171 @@
+/*
+ * Sistema de diseño USO, compartido por el sitio y el tablero CMI.
+ * Tres capas. 1) primitivos, el valor crudo. 2) semánticos, el propósito. 3) componentes.
+ * Los componentes solo usan las capas 2 y 3, nunca un color escrito a mano.
+ */
+:root {
+  /* 1. Primitivos. Azules y verdes salen del escudo. */
+  --blue-950: #0a1c38;
+  --blue-900: #0f2a52;
+  --blue-800: #163a70;
+  --blue-700: #1e4a8c;
+  --blue-600: #2560ae;
+  --blue-500: #2f7fd0;
+  --blue-400: #5ea6e6;
+  --blue-300: #97c8f2;
+  --blue-200: #c6e0f7;
+  --blue-100: #e2eff9;
+  --blue-50: #f1f7fc;
+  --green-900: #10391f;
+  --green-800: #17522b;
+  --green-700: #1f6f3a;
+  --green-600: #2a8a43;
+  --green-500: #4aa535;
+  --green-400: #74c043;
+  --green-300: #a5da83;
+  --green-100: #e4f4da;
+  --gray-950: #0c131d;
+  --gray-900: #141d2a;
+  --gray-800: #1e2937;
+  --gray-700: #334155;
+  --gray-600: #4b5a6e;
+  --gray-500: #69788c;
+  --gray-400: #94a1b2;
+  --gray-300: #c3ccd7;
+  --gray-200: #dce3eb;
+  --gray-100: #edf1f5;
+  --gray-50: #f7f9fb;
+  --white: #ffffff;
+  --amber-700: #8a4b00;
+  --amber-600: #b26900;
+  --amber-500: #e08a00;
+  --amber-100: #fdefd5;
+  --red-700: #a3231d;
+  --red-500: #d8433b;
+  --red-100: #fce4e2;
+
+  --font-sans: 'Encode Sans Variable', 'Encode Sans', 'Segoe UI', system-ui, sans-serif;
+  --width-wide: 118%;
+  --width-text: 100%;
+  --width-data: 88%;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 14px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 2. Semánticos */
+  --surface: var(--white);
+  --surface-sunken: var(--gray-50);
+  --surface-raised: var(--white);
+  --surface-brand: var(--blue-800);
+  --surface-brand-deep: var(--blue-900);
+  --text: var(--gray-900);
+  --text-muted: var(--gray-600);
+  --text-brand: var(--blue-700);
+  --text-on-brand: var(--white);
+  --text-on-brand-muted: var(--blue-200);
+  --line: var(--gray-200);
+  --line-strong: var(--gray-500);
+  --action: var(--blue-700);
+  --action-hover: var(--blue-800);
+  --action-soft: var(--blue-100);
+  --focus: var(--blue-600);
+  --ok: var(--green-700);
+  --ok-soft: var(--green-100);
+  --warn: var(--amber-700);
+  --warn-soft: var(--amber-100);
+  --danger: var(--red-700);
+  --danger-soft: var(--red-100);
+
+  /* 3. Componentes */
+  --button-bg: var(--action);
+  --button-bg-hover: var(--action-hover);
+  --button-text: var(--text-on-brand);
+  --button-radius: var(--radius-m);
+  --button-height: 2.75rem;
+  --field-bg: var(--surface);
+  --field-line: var(--line-strong);
+  --field-radius: var(--radius-m);
+  --card-bg: var(--surface-raised);
+  --card-line: var(--line);
+  --card-radius: var(--radius-l);
+
+  /* 3. Componentes del tablero CMI */
+  --sidebar-bg: var(--surface-brand-deep);
+  --sidebar-text: var(--text-on-brand-muted);
+  --sidebar-text-strong: var(--text-on-brand);
+  --sidebar-line: #ffffff24;
+  --sidebar-hover: #ffffff14;
+  --sidebar-active: #ffffff24;
+  --fill-brand: var(--blue-600);
+  --fill-ok: var(--green-600);
+  --fill-warn: var(--amber-600);
+  --fill-danger: var(--red-500);
+  --fill-muted: var(--gray-500);
+  --track-brand: var(--blue-100);
+  --track-ok: var(--green-100);
+  --track-warn: var(--amber-100);
+  --track-danger: var(--red-100);
+  --track-muted: var(--gray-100);
+  --plan-mark: var(--gray-900);
+  --row-hover: var(--blue-50);
+  --row-lit: var(--blue-100);
+  --row-pad: 0.5rem;
+  --map-line: var(--gray-400);
+  --map-line-lit: var(--blue-600);
+  --button-danger-bg: var(--red-700);
+  --button-danger-text: var(--white);
+  --overlay: #0a1c3899;
+  --shadow-float: 0 12px 32px -8px #0a1c3840, 0 2px 6px #0a1c381f;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --surface: var(--gray-950);
+  --surface-sunken: #090e16;
+  --surface-raised: var(--gray-900);
+  --surface-brand: var(--blue-900);
+  --surface-brand-deep: var(--blue-950);
+  --text: #eaf0f6;
+  --text-muted: #a9b6c6;
+  --text-brand: var(--blue-300);
+  --line: #263346;
+  --line-strong: #7787a0;
+  --action: var(--blue-300);
+  --action-hover: var(--blue-200);
+  --action-soft: #17304f;
+  --focus: var(--blue-300);
+  --ok: var(--green-300);
+  --ok-soft: #16331f;
+  --warn: #f5b95c;
+  --warn-soft: #3a2908;
+  --danger: #ff9d96;
+  --danger-soft: #421a18;
+  --button-text: var(--blue-950);
+
+  --sidebar-bg: #0a1626;
+  --fill-brand: var(--blue-400);
+  --fill-ok: var(--green-400);
+  --fill-warn: var(--amber-500);
+  --fill-danger: #f0736b;
+  --fill-muted: var(--gray-400);
+  --track-brand: #1b3350;
+  --track-ok: #1c3a24;
+  --track-warn: #423008;
+  --track-danger: #48201e;
+  --track-muted: #263346;
+  --plan-mark: #eaf0f6;
+  --row-hover: #18222f;
+  --row-lit: #1a2f49;
+  --map-line: #55657d;
+  --map-line-lit: var(--blue-300);
+  --button-danger-bg: #ff9d96;
+  --button-danger-text: #2a0b09;
+  --overlay: #04080fb3;
+  --shadow-float: 0 12px 32px -8px #000000a6, 0 0 0 1px #263346;
+  color-scheme: dark;
+}
+
+:root[data-density='compacta'] {
+  --row-pad: 0.125rem;
+}

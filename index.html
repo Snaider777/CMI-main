@@ -3,8 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="./src/icons/OIP.jpg" />
-    <title>CMI</title>
+    <meta name="description" content="Cuadro de mando de objetivos institucionales, proyecto universitario con datos de demostración." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/webp" href="/src/img/logo-uso.webp" />
+    <title>CMI USO</title>
+    <script>
+      // Pinta el tema guardado antes del primer cuadro, para que no haya destello.
+      try {
+        var theme = (JSON.parse(localStorage.getItem('cmi.ajustes')) || {}).theme || 'system';
+        var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

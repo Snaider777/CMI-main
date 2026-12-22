@@ -1,71 +1,83 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import "../styles/LoginStyle.css";
-import Banner from "../img/banner.png";
-import LogoM from "../img/logo.png";
-import { login, isAuthenticated } from "../api/auth";
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { CircleAlert, LogIn } from 'lucide-react';
+import { ContributionStrip } from '../components/ContributionStrip';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { date, initials, percent } from '../lib/format';
+import { totalOf } from '../lib/objectives';
+import { useStore } from '../state/context';
+import logo from '../img/logo-uso.webp';
 
-const LoginPage = () => {
-    const [authenticated, setAuthenticated] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
-    const navigate = useNavigate();
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                const authStatus = await isAuthenticated();
-                setAuthenticated(authStatus);
-                if (authStatus) {
-                    navigate("/", { replace: true });
-                }
-            } catch (error) {
-                // Captura el error de conexión si el backedn no esta corriendo o no responde antes de que el usuario intente entrar
-                setErrorMessage("Error de conexión: no se puede comunicar con el servidor. Intenta nuevamente más tarde.");
-            }
-        };
-        checkAuth();
-    }, [navigate]);
-    const handleLogin = async () => {
-        setErrorMessage(""); // Limpiar errores anteriores si se hace click de nueco a iniciar sesion
-        try {
-        await login();
-        const authStatus = await isAuthenticated();
-        setAuthenticated(authStatus);
-        if (authStatus) {
-            navigate("/", { replace: true });
-        }
-        } catch (error) {
-        setErrorMessage(error.message);
-        }
-    };
-    return (
-        <div className="container">
-        <div className="login-box">
-            <img src={Banner} alt="Banner" className="banner" />
-            <div className="text-container">
-            <h2 className="title">Identifíquese usando su cuenta:</h2>
-            <div className="button-container">
-                <button className="microsoft-login-button" onClick={handleLogin}>
-                <img
-                    src={LogoM}
-                    alt="Microsoft Logo"
-                    className="microsoft-logo"
-                />
-                <span className="button-text">Iniciar sesión con Microsoft</span>
-                </button>
-            </div>
-            </div>
-            {errorMessage && (
-            <div className="error-card">
-                <p className="error-message">{errorMessage}</p>
-            </div>
-            )}
-            <div className="footer">
-            <span>Español - Internacional (es)</span>
-            <button className="cookie-button">Aviso de Cookies</button>
-            </div>
-        </div>
-        </div>
-    );
-};
+export default function LoginPage() {
+  usePageTitle('Entrar');
+  const { state, user, signIn } = useStore();
+  const from = useLocation().state?.from ?? '/';
+  const [selected, setSelected] = useState(state.users[0]?.id);
+  const [status, setStatus] = useState('idle');
+  const [error, setError] = useState('');
+  const alert = useRef(null);
 
-export default LoginPage;
+  useEffect(() => {
+    if (error) alert.current?.focus();
+  }, [error]);
+
+  if (user) return <Navigate to={from} replace />;
+
+  async function submit(event) {
+    event.preventDefault();
+    setStatus('loading');
+    setError('');
+    try {
+      await signIn(selected);
+    } catch (reason) {
+      setError(reason.message);
+      setStatus('idle');
+    }
+  }
+
+  return (
+    <main className="login">
+      <section className="login-brand" aria-hidden="true">
+        <p>
+          <strong>{percent(totalOf(state.objectives))}</strong>
+          del plan 2026 al {date(state.cutoff)}
+        </p>
+        <ContributionStrip objectives={state.objectives} cutoff={state.cutoff} tall />
+      </section>
+      <section className="login-form">
+        <img src={logo} alt="Universidad de Sonsonate" width="62" height="72" />
+        <h1>Cuadro de{'\u00a0'}mando institucional</h1>
+        <p className="login-intro">
+          Esto es una demostración con datos inventados. No pide contraseña, elige una cuenta para ver qué puede hacer cada rol.
+        </p>
+        {error && (
+          <p ref={alert} tabIndex={-1} role="alert" className="notice tone-danger">
+            <CircleAlert aria-hidden="true" /> {error}
+          </p>
+        )}
+        <form onSubmit={submit}>
+          <fieldset className="account-list">
+            <legend>Cuenta de demostración</legend>
+            {state.users.map((account) => (
+              <label key={account.id} className="account">
+                <input type="radio" name="cuenta" value={account.id} checked={selected === account.id} onChange={() => setSelected(account.id)} />
+                <span className="avatar" aria-hidden="true">{initials(account.name)}</span>
+                <span className="account-text">
+                  <span className="account-name">{account.name}</span>
+                  <span className="account-role">
+                    {state.roles.find((r) => r.id === account.role)?.name}
+                    {!account.active && ', desactivada'}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <button type="submit" className="button button-wide" disabled={status === 'loading'}>
+            <LogIn aria-hidden="true" />
+            {status === 'loading' ? 'Entrando' : 'Entrar'}
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}

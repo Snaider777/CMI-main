@@ -1,15 +1,29 @@
-import React from 'react';
-import './styles/App.css';
-import SidebarComponent from './components/global/SidebarComponent';
+import { Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import MainComponent from './components/global/MainComponent';
-import { BrowserRouter as Router } from 'react-router-dom';
-function App() {
+import Loading from './components/Loading';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import LoginPage from './pages/LoginPage';
+import PrivateRoute from './router/PrivateRoute';
+import { SettingsProvider } from './state/SettingsProvider';
+import { StoreProvider } from './state/StoreProvider';
+import { ToastProvider } from './state/ToastProvider';
+
+export default function App() {
   return (
-      <div className="App">
-        <SidebarComponent />
-        <MainComponent /> 
-      </div>
+    <SettingsProvider>
+      <ErrorBoundary>
+        <StoreProvider>
+          <ToastProvider>
+            <Suspense fallback={<Loading />}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/*" element={<PrivateRoute><MainComponent /></PrivateRoute>} />
+              </Routes>
+            </Suspense>
+          </ToastProvider>
+        </StoreProvider>
+      </ErrorBoundary>
+    </SettingsProvider>
   );
 }
-
-export default App;

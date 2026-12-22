@@ -1,13 +1,11 @@
-import React from "react";
-import '../styles/LoadingStyle.css'; 
+import logo from '../img/logo-uso.webp';
 
-const Loading = () => {
-    return (
-        <div className="loading-container">
-            <div className="loading-spinner"></div>
-            <p>Cargando, por favor espere...</p>
-        </div>
-    );
-};
-
-export default Loading;
+export default function Loading({ label = 'Cargando' }) {
+  return (
+    <div className="loading" role="status">
+      <img src={logo} alt="" width="48" height="56" />
+      <p>{label}</p>
+      <span className="loading-bar" aria-hidden="true" />
+    </div>
+  );
+}
