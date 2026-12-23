@@ -43,14 +43,14 @@
   position: relative;
   overflow: hidden;
   border-radius: 4px 4px 0 0;
-  background: var(--track-brand);
+  background: var(--track);
 }
 .strip-fill {
   position: absolute;
   inset: auto 0 0;
   height: var(--value);
-  background: var(--fill-brand);
-  transition: background-color 0.15s;
+  background: var(--fill);
+  transition: filter 0.15s;
 }
 .strip-plan {
   position: absolute;
@@ -66,7 +66,7 @@
   text-align: center;
 }
 .strip-part.is-active .strip-fill {
-  background: var(--action-hover);
+  filter: brightness(0.9);
 }
 .strip-part.is-active .strip-code {
   color: var(--text);
@@ -159,6 +159,9 @@
 .sort-button svg.lucide {
   width: 0.875rem;
 }
+.sort-hint {
+  color: var(--text-muted);
+}
 .treegrid-table td {
   padding: var(--row-pad) 0.5rem;
   border-bottom: 1px solid var(--line);
@@ -224,6 +227,20 @@
 }
 [data-depth='0'] .objective-text a {
   font-weight: 650;
+}
+.treegrid-table .is-context .objective-text a {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.objective-owner {
+  display: none;
+}
+.status-note {
+  display: block;
+  max-width: 7rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
 }
 .objective-area {
   color: var(--text-muted);
@@ -299,10 +316,49 @@ td.col-due {
 .row-actions {
   display: flex;
 }
+/* Solo en el teléfono con la letra muy grande. */
+@media (max-width: 15em) {
+  .row-actions {
+    flex-wrap: wrap;
+  }
+}
 
+@media (max-width: 61.99rem) {
+  /* Debajo de la barra superior, que también es fija. */
+  .treegrid-table thead th {
+    top: 3.75rem;
+  }
+  html {
+    scroll-padding-top: 7rem;
+  }
+}
+@media (pointer: coarse) {
+  .expander,
+  .expander-space {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .number-cell input {
+    width: 3.25rem;
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+  .progress-cell {
+    grid-template-columns: minmax(2rem, 1fr) 4.5rem;
+  }
+  .sort-button {
+    min-height: 2.75rem;
+  }
+}
 @container tabla (max-width: 66rem) {
   .col-owner {
     display: none;
+  }
+  .objective-owner {
+    display: inline;
+  }
+  .objective-area {
+    font-stretch: var(--width-data);
   }
 }
 @container tabla (max-width: 56rem) {
@@ -396,8 +452,25 @@ td.col-due {
     font-size: 1rem;
   }
   .progress-cell {
-    grid-template-columns: minmax(3rem, 1fr) 4.5rem;
+    grid-template-columns: minmax(2.25rem, 1fr) 4.5rem;
     min-height: 2.75rem;
+  }
+}
+/* Con la letra muy ampliada, estado, avance y botones van uno debajo del otro. */
+@container tabla (max-width: 17rem) {
+  .treegrid-table :is(.col-status, .col-progress, .col-include, .col-actions) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .treegrid-table .col-progress {
+    padding-left: 2.75rem;
+  }
+  .treegrid-table .col-actions {
+    justify-self: start;
+    padding-left: 1.375rem;
+  }
+  .progress-cell {
+    grid-template-columns: minmax(2rem, 1fr) auto;
   }
 }
 @media (max-width: 47.99rem) {
@@ -415,10 +488,12 @@ td.col-due {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .strip.is-first .strip-fill {
+    animation: fill-up 0.35s var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 15ms);
+  }
   .strip-fill {
-    animation: fill-up 0.7s var(--ease-out) backwards;
-    animation-delay: calc(var(--i) * 35ms);
-    transition: height 0.5s var(--ease-out), background-color 0.15s;
+    transition: height 0.5s var(--ease-out), filter 0.15s;
   }
 }
 @keyframes fill-up {

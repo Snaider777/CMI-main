@@ -27,6 +27,7 @@ export const STATUS = {
 /** Puntos por debajo de lo planificado que todavía se consideran normales. */
 export const RISK_MARGIN = 10;
 export const LATE_MARGIN = 25;
+export const STATUS_RULE = `En ruta, hasta ${RISK_MARGIN} puntos bajo el plan. En riesgo, hasta ${LATE_MARGIN}. Atrasado, más de ${LATE_MARGIN} o con el cierre vencido.`;
 
 const DAY = 86_400_000;
 const time = (iso) => Date.parse(`${iso}T00:00:00Z`);
@@ -81,6 +82,12 @@ export function classify(progress, planned, overdue = false) {
 export const statusOf = (node, cutoff) =>
   classify(progressOf(node), plannedOf(node, cutoff), time(node.due) < time(cutoff));
 
+/** Puntos que le faltan para ir como pedía el plan. Negativo si va adelante, cero si no hay datos. */
+export function gapOf(node, cutoff) {
+  const progress = progressOf(node);
+  return progress === null ? 0 : plannedOf(node, cutoff) - progress;
+}
+
 export const daysUntil = (due, cutoff) => Math.round((time(due) - time(cutoff)) / DAY);
 
 /** Cuánto aporta cada hijo al avance de su padre. La suma de los aportes es el avance. */
@@ -92,6 +99,22 @@ export function contributions(nodes) {
     const share = counts ? (node.weight / total) * 100 : 0;
     return { node, progress, counts, share, points: counts ? (progress * share) / 100 : 0 };
   });
+}
+
+/** Qué parte de su padre y del total es un objetivo. Es null si él o uno de sus padres no cuenta. */
+export function shareOf(roots, id) {
+  const found = findNode(roots, id);
+  if (!found) return null;
+  const path = [...found.parents, found.node];
+  let ofTotal = 100;
+  let ofParent = 100;
+  for (const [i, node] of path.entries()) {
+    const part = contributions(i ? path[i - 1].children : roots).find((c) => c.node.id === node.id);
+    if (!part.counts) return null;
+    ofParent = part.share;
+    ofTotal = (ofTotal * part.share) / 100;
+  }
+  return { ofParent, ofTotal };
 }
 
 /**
@@ -177,6 +200,16 @@ export function causalChain(roots, id) {
   };
   const down = (x) => [...drives.entries()].filter(([, to]) => to.includes(x)).map(([from]) => from);
   return { effects: walk(id, (x) => drives.get(x) ?? []), causes: walk(id, down) };
+}
+
+/** El objetivo principal con problemas que alcanza a más objetivos. Es null si ninguno tiene problemas o no alcanza a otro. */
+export function bestStart(roots, cutoff) {
+  const urgency = { atrasado: 2, riesgo: 1 };
+  const [first] = roots
+    .map((node) => ({ node, status: statusOf(node, cutoff), reach: causalChain(roots, node.id).effects.size }))
+    .filter((o) => urgency[o.status.id] && o.reach > 0)
+    .sort((a, b) => urgency[b.status.id] - urgency[a.status.id] || b.reach - a.reach);
+  return first ?? null;
 }
 
 const level = (perspective) => PERSPECTIVES.findIndex((p) => p.id === perspective);

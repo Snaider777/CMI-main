@@ -96,15 +96,6 @@ export function reducer(state, action) {
         usedIds: [...state.usedIds, action.id],
       };
     }
-    case 'objective/restore': {
-      const { removed, tasks } = action;
-      return {
-        ...state,
-        objectives: insertNode(state.objectives, removed.parentId, removed.node, removed.index),
-        tasks: [...state.tasks, ...tasks.filter((t) => !state.tasks.some((x) => x.id === t.id))],
-        usedIds: state.usedIds.filter((id) => id !== removed.node.id),
-      };
-    }
     case 'objective/note':
       return log(state, { objectiveId: action.id, actor: action.actor, type: 'nota', text: action.text });
     case 'task/create':
@@ -125,9 +116,10 @@ export function reducer(state, action) {
     }
     case 'user/update': {
       const before = state.users.find((u) => u.id === action.id);
+      if (!before || Object.entries(action.changes).every(([key, value]) => before[key] === value)) return state;
       const next = { ...state, users: state.users.map((u) => (u === before ? { ...u, ...action.changes } : u)) };
       const name = action.changes.name;
-      if (!before || !name || name === before.name) return next;
+      if (!name || name === before.name) return next;
       // La unidad cambia de nombre también donde figura como responsable.
       const rename = (nodes) =>
         nodes.map((n) => ({ ...n, owner: n.owner === before.name ? name : n.owner, children: rename(n.children ?? []) }));

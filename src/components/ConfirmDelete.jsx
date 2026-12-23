@@ -7,7 +7,7 @@ export function ConfirmDelete({ node, tasks, onClose, onConfirm }) {
   const children = inside.length - 1;
   const linked = tasks.filter((t) => inside.some((r) => r.node.id === t.objectiveId)).length;
   const extras = [
-    children && plural(children, 'sub objetivo', 'sub objetivos'),
+    children && plural(children, 'subobjetivo', 'subobjetivos'),
     linked && plural(linked, 'tarea', 'tareas'),
   ].filter(Boolean);
   return (

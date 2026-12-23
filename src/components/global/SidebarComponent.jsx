@@ -5,7 +5,7 @@ import {
   Settings, UserPlus, UserRound, X,
 } from 'lucide-react';
 import { initials } from '../../lib/format';
-import { useSettings, useStore } from '../../state/context';
+import { useSettings, useStore, useToast } from '../../state/context';
 import logo from '../../img/logo-uso.webp';
 
 const GROUPS = [
@@ -53,6 +53,7 @@ function NavItem({ to, label, icon, end, count, onNavigate, active }) {
 
 function SidebarContent({ onNavigate, onSearch }) {
   const { state, user, role, signOut } = useStore();
+  const toast = useToast();
   const { pathname } = useLocation();
   const unread = state.notifications.filter((n) => !n.read).length;
   return (
@@ -84,7 +85,10 @@ function SidebarContent({ onNavigate, onSearch }) {
           <span className="user-name">{user.name}</span>
           <span className="user-role">{role?.name}</span>
         </span>
-        <button type="button" className="icon-button" onClick={signOut} aria-label="Salir" title="Salir">
+        <button type="button" className="icon-button" onClick={() => {
+          toast.close();
+          signOut();
+        }} aria-label="Salir" title="Salir">
           <LogOut aria-hidden="true" />
         </button>
       </div>

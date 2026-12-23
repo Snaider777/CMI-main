@@ -14,7 +14,9 @@ function TaskForm({ onClose }) {
   const toast = useToast();
   const form = useRef(null);
   const options = flatten(state.objectives);
-  const [values, setValues] = useState({ title: '', objectiveId: options[0]?.node.id ?? '', due: state.cutoff });
+  const [initial] = useState({ title: '', objectiveId: options[0]?.node.id ?? '', due: state.cutoff });
+  const [values, setValues] = useState(initial);
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
   const [errors, setErrors] = useState({});
   const set = (key) => (event) => setValues((current) => ({ ...current, [key]: event.target.value }));
 
@@ -37,7 +39,7 @@ function TaskForm({ onClose }) {
   }
 
   return (
-    <Dialog title="Crear tarea" onClose={onClose}>
+    <Dialog title="Crear tarea" onClose={onClose} dirty={dirty}>
       <form ref={form} onSubmit={submit} noValidate className="form-grid">
         <Field label="Qué hay que hacer" error={errors.title} className="span-2">
           {(props) => <input {...props} className="input" data-autofocus value={values.title} onChange={set('title')} autoComplete="off" />}

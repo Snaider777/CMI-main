@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { CircleAlert } from 'lucide-react';
 import TreeGrid from '../../pages/Inicio';
 import NotFoundPage from '../../pages/NotFoundPage';
 import Loading from '../Loading';
 import ObjectiveDetail from './ObjectiveDetail';
 import { QuickSearch } from './QuickSearch';
 import SidebarComponent from './SidebarComponent';
+import { useStore } from '../../state/context';
 
 const PanelPage = lazy(() => import('../../pages/PanelPage'));
 const TasksPage = lazy(() => import('../../pages/TasksPage'));
@@ -21,6 +23,7 @@ const pageKey = (path) => path.replace(/^(\/objetivo\/[^/]+).*/, '$1');
 export default function MainComponent() {
   const { pathname } = useLocation();
   const navigation = useNavigationType();
+  const { saved } = useStore();
   const [searching, setSearching] = useState(false);
   const main = useRef(null);
   const key = pageKey(pathname);
@@ -30,10 +33,11 @@ export default function MainComponent() {
     if (shown.current === key) return undefined;
     shown.current = key;
     if (navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
-    // Espera a que la página diferida esté dibujada antes de llevar el foco a su título.
+    // Espera a que la página diferida esté dibujada antes de llevar el foco a su título,
+    // o al enlace por el que se había salido de ella.
     let tries = 0;
     let frame = requestAnimationFrame(function focusTitle() {
-      const title = main.current?.querySelector('h1');
+      const title = main.current?.querySelector('[data-return]') ?? main.current?.querySelector('h1');
       if (title) title.focus({ preventScroll: true });
       else if (tries++ < 60) frame = requestAnimationFrame(focusTitle);
     });
@@ -61,6 +65,11 @@ export default function MainComponent() {
       </a>
       <SidebarComponent onSearch={() => setSearching(true)} />
       <main ref={main} id="contenido" className="main-container" tabIndex={-1}>
+        {!saved && (
+          <p role="alert" className="notice tone-danger save-notice">
+            <CircleAlert aria-hidden="true" /> Este navegador no está guardando los cambios. Se perderán al cerrar la pestaña.
+          </p>
+        )}
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<TreeGrid />} />

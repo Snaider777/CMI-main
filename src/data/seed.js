@@ -107,7 +107,7 @@ export const seedTasks = () => [
 ];
 
 export const PERMISSIONS = [
-  { id: 'crear', label: 'Crear objetivos', hint: 'Objetivos principales y sub objetivos' },
+  { id: 'crear', label: 'Crear objetivos', hint: 'Objetivos principales y subobjetivos' },
   { id: 'editar', label: 'Editar objetivos', hint: 'Avance, peso, fechas y responsable' },
   { id: 'eliminar', label: 'Eliminar objetivos', hint: 'Se puede deshacer al momento' },
   { id: 'tareas', label: 'Gestionar tareas', hint: 'Crear, terminar y reabrir' },

@@ -1,20 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Monitor, Moon, RotateCcw, Rows2, Rows4, Sun } from 'lucide-react';
 import { Dialog } from '../components/ui/Dialog';
 import { Field, PageHeader, Segmented } from '../components/ui';
 import { MONTHS, PERIOD } from '../data/seed';
+import { date } from '../lib/format';
+import { cutoffError } from '../lib/validate';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useSettings, useStore, useToast } from '../state/context';
+
+const FIRST_CUTOFF = `${MONTHS[1]}-01`;
+
+/**
+ * La fecha se guarda al salir del campo o con Enter. Mientras se teclea pasa por fechas
+ * intermedias que no sirven, y guardarlas o rechazarlas en ese momento cambia lo que se escribe.
+ */
+function CutoffField() {
+  const { state, dispatch } = useStore();
+  const toast = useToast();
+  const [draft, setDraft] = useState(state.cutoff);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setDraft(state.cutoff);
+    setError('');
+  }, [state.cutoff]);
+
+  function commit() {
+    const problem = cutoffError(draft, FIRST_CUTOFF, PERIOD.due);
+    setError(problem);
+    if (problem || draft === state.cutoff) return;
+    dispatch({ type: 'cutoff', value: draft });
+    toast.show(`La fecha de corte quedó en ${date(draft)}.`);
+  }
+
+  return (
+    // El error ocupa el lugar de la ayuda. Si empujara lo de abajo, el clic que saca el foco del campo caería en otro lado.
+    <Field label="Fecha de corte" className="settings-date" hint={error ? '' : 'Se aplica con Enter o al salir del campo'} error={error} announce>
+      {(props) => (
+        <input
+          {...props}
+          type="date"
+          className="input"
+          min={FIRST_CUTOFF}
+          max={PERIOD.due}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => event.key === 'Enter' && commit()}
+        />
+      )}
+    </Field>
+  );
+}
 
 export default function SettingsPage() {
   usePageTitle('Ajustes');
   const { settings, update } = useSettings();
-  const { state, dispatch } = useStore();
+  const { dispatch } = useStore();
   const toast = useToast();
   const [asking, setAsking] = useState(false);
 
   return (
-    <>
+    <div className="page-narrow">
       <PageHeader title="Ajustes" intro="Se guardan en este navegador." />
       <div className="settings">
         <section>
@@ -46,22 +93,7 @@ export default function SettingsPage() {
         </section>
         <section>
           <div><h2>Fecha de corte</h2><p>El plan y los estados se comparan contra esta fecha.</p></div>
-          <Field label="Fecha de corte" className="settings-date">
-            {(props) => (
-              <input
-                {...props}
-                type="date"
-                className="input"
-                min={`${MONTHS[1]}-01`}
-                max={PERIOD.due}
-                value={state.cutoff}
-                onChange={(event) => {
-                  const { value, validity } = event.target;
-                  if (value && validity.valid) dispatch({ type: 'cutoff', value });
-                }}
-              />
-            )}
-          </Field>
+          <CutoffField />
         </section>
         <section>
           <div><h2>Datos de demostración</h2><p>Vuelve al estado inicial y borra lo que hayas cambiado.</p></div>
@@ -87,6 +119,6 @@ export default function SettingsPage() {
           </div>
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

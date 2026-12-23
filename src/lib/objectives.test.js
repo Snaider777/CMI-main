@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  causalChain, contributions, dropDownwardLinks, findNode, flatten, insertNode, leafImpact, nextId, plannedOf, possibleEffects, progressOf, removeNode,
-  statusOf, totalOf, updateNode,
+  STATUS_RULE, bestStart, causalChain, contributions, dropDownwardLinks, findNode, flatten, gapOf, insertNode, leafImpact, nextId, plannedOf, possibleEffects,
+  progressOf, removeNode, shareOf, statusOf, totalOf, updateNode,
 } from './objectives';
 import { seedObjectives } from '../data/seed';
 
@@ -45,7 +45,46 @@ describe('impacto en el total', () => {
   });
 });
 
+describe('peso en el total', () => {
+  it('multiplica la parte de cada nivel', () => {
+    const roots = seedObjectives();
+    expect(shareOf(roots, '5')).toEqual({ ofParent: 12, ofTotal: 12 });
+    const { ofParent, ofTotal } = shareOf(roots, '5.2');
+    expect([ofParent, ofTotal]).toEqual([45, expect.closeTo(5.4, 8)]);
+  });
+  it('coincide con el peso que usa la lista de prioridades', () => {
+    const roots = seedObjectives();
+    for (const { node, weight } of leafImpact(roots, '2026-09-30')) expect(shareOf(roots, node.id).ofTotal).toBeCloseTo(weight * 100, 8);
+  });
+  it('es null si no cuenta en algún nivel o si no existe', () => {
+    const roots = [parent('1', [leaf('1.1', 50), leaf('1.2', 50, { weight: 0 })]), parent('2', [leaf('2.1', 50)], { include: false })];
+    expect(shareOf(roots, '1.1')).toEqual({ ofParent: 100, ofTotal: 100 });
+    expect([shareOf(roots, '1.2'), shareOf(roots, '2.1'), shareOf(roots, '9')]).toEqual([null, null, null]);
+  });
+});
+
+describe('por dónde empezar', () => {
+  it('elige lo atrasado antes que lo que está en riesgo', () => {
+    const at = (id, progress, drives) => leaf(id, progress, { start: '2026-01-01', due: '2026-01-11', drives });
+    const cut = '2026-01-06';
+    expect(bestStart([at('1', 45), at('2', 35, ['1', '3']), at('3', 20, ['1'])], cut)).toMatchObject({ node: { id: '3' }, status: { id: 'atrasado' } });
+    expect(bestStart([at('1', 45), at('2', 35, ['1'])], cut).node.id).toBe('2');
+  });
+  it('no propone nada si todos van bien', () => {
+    expect(bestStart([leaf('1', 100, { drives: ['2'] }), leaf('2', 100)], '2026-09-30')).toBeNull();
+  });
+});
+
 describe('plan y estado', () => {
+  it('mide cuánto falta para ir como pedía el plan', () => {
+    const node = leaf('1', 20, { start: '2026-01-01', due: '2026-01-11' });
+    expect(gapOf(node, '2026-01-06')).toBe(30);
+    expect(gapOf({ ...node, progress: 80 }, '2026-01-06')).toBe(-30);
+    expect(gapOf(parent('2', [leaf('2.1', 90, { include: false })]), '2026-01-06')).toBe(0);
+  });
+  it('la regla que se lee dice los mismos límites', () => {
+    expect(STATUS_RULE).toBe('En ruta, hasta 10 puntos bajo el plan. En riesgo, hasta 25. Atrasado, más de 25 o con el cierre vencido.');
+  });
   it('avanza en línea recta entre las fechas', () => {
     const node = leaf('1', 0, { start: '2026-01-01', due: '2026-01-11' });
     expect(plannedOf(node, '2025-12-01')).toBe(0);

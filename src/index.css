@@ -11,12 +11,17 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 4rem;
 }
+/* Con un aviso abierto, lo que recibe el foco no queda debajo de él. */
+html:has(.toast) {
+  scroll-padding-bottom: 6rem;
+}
 body {
   min-height: 100dvh;
   background: var(--surface);
   color: var(--text);
   font: 400 0.9375rem/1.5 var(--font-sans);
   font-stretch: var(--width-text);
+  overflow-wrap: break-word;
 }
 button,
 input,
@@ -126,18 +131,19 @@ input[type='radio'] {
   white-space: nowrap;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--button-bg-hover);
 }
-.button:disabled {
+.button:is(:disabled, [aria-disabled='true']) {
   opacity: 0.55;
+  cursor: not-allowed;
 }
 .button-quiet {
   border-color: var(--line-strong);
   background: transparent;
   color: var(--text);
 }
-.button-quiet:hover:not(:disabled) {
+.button-quiet:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--action);
   background: var(--action-soft);
 }
@@ -273,6 +279,7 @@ textarea.input {
 }
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 .form-grid {
@@ -448,6 +455,7 @@ p.notice:has(a) {
 .dialog {
   width: min(38rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
+  scroll-padding-bottom: 5rem;
   margin: auto;
   padding: 0;
   border: 0;
@@ -483,6 +491,22 @@ p.notice:has(a) {
   justify-content: flex-end;
   gap: 0.625rem;
   margin-top: 0.25rem;
+}
+/* En un formulario largo las acciones quedan siempre a la vista. */
+.form-grid .dialog-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1.5rem -1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+.dialog-ask {
+  flex-wrap: wrap;
+}
+.dialog-ask p {
+  flex: 1 1 14rem;
+  font-weight: 600;
 }
 .toast-region {
   position: fixed;
@@ -555,6 +579,40 @@ p.notice:has(a) {
 }
 .search-none {
   color: var(--text-muted);
+}
+
+/* En la tabla de objetivos el aviso va sobre los nombres. Deja libres las columnas que se editan. */
+@media (min-width: 62rem) {
+  :root:has(.treegrid-table) .toast-region {
+    right: auto;
+    left: 17.5rem;
+    justify-items: start;
+  }
+  :root:has(.treegrid-table) .toast {
+    max-width: 25rem;
+  }
+  :root:has(.treegrid-table):has(.sidebar.is-collapsed) .toast-region {
+    left: 6.25rem;
+  }
+}
+
+/* El em de esta consulta sigue el tamaño de letra de cada persona, así que solo aplica en el teléfono con la letra muy grande. */
+@media (max-width: 15em) {
+  .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .segmented {
+    flex-wrap: wrap;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  .page-head > *,
+  .page-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 /* Tablas de datos */

@@ -3,6 +3,7 @@ import { Dialog } from './ui/Dialog';
 import { Field } from './ui';
 import { PERIOD, UNITS } from '../data/seed';
 import { PERSPECTIVES, findNode, isLeaf, possibleEffects } from '../lib/objectives';
+import { parsePercent } from '../lib/validate';
 import { useStore, useToast } from '../state/context';
 import { previewId } from '../state/reducer';
 
@@ -11,14 +12,16 @@ function validate(values) {
   if (!values.name.trim()) errors.name = 'Escribe el nombre del objetivo.';
   if (!values.owner.trim()) errors.owner = 'Escribe qué unidad responde por él.';
   for (const key of ['weight', 'progress']) {
-    const number = Number(values[key]);
-    if (values[key] === '' || !Number.isFinite(number) || number < 0 || number > 100) errors[key] = 'Usa un número de 0 a 100.';
+    if (parsePercent(values[key]) === null) errors[key] = 'Usa un número de 0 a 100.';
   }
   if (!values.start) errors.start = 'Elige la fecha de inicio.';
   if (!values.due) errors.due = 'Elige la fecha de cierre.';
   else if (values.start && values.due <= values.start) errors.due = 'El cierre tiene que ser posterior al inicio.';
   return errors;
 }
+
+/** Con el foco puesto, la rueda cambiaría el número en vez de mover el formulario. */
+const leaveOnWheel = (event) => event.currentTarget.blur();
 
 export function ObjectiveForm({ id, parentId, actor, onClose }) {
   const { state, dispatch } = useStore();
@@ -43,6 +46,8 @@ export function ObjectiveForm({ id, parentId, actor, onClose }) {
     perspective: node?.perspective ?? PERSPECTIVES[0].id,
     drives: node?.drives ?? [],
   }));
+  const [initial] = useState(values);
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
   const [errors, setErrors] = useState({});
   const [tried, setTried] = useState(false);
   const set = (key) => (event) => {
@@ -81,13 +86,13 @@ export function ObjectiveForm({ id, parentId, actor, onClose }) {
   }
 
   return (
-    <Dialog title={id ? `Editar el objetivo ${code}` : isRoot ? 'Crear objetivo' : `Crear sub objetivo de ${parent.id}`} onClose={onClose}>
+    <Dialog title={id ? `Editar el objetivo ${code}` : isRoot ? 'Crear objetivo' : `Crear subobjetivo de ${parent.id}`} onClose={onClose} dirty={dirty}>
       <form ref={form} onSubmit={submit} noValidate className="form-grid">
         {!id && (
           <p className="form-lead">
             Llevará el código <strong className="code">{code}</strong>
             {parent && `, dentro de ${parent.name}`}.
-            {parent && isLeaf(parent) && ` El avance de ${parent.id} dejará de escribirse a mano y se calculará con sus sub objetivos.`}
+            {parent && isLeaf(parent) && ` El avance de ${parent.id} dejará de escribirse a mano y se calculará con sus subobjetivos.`}
           </p>
         )}
         <Field label="Nombre" error={errors.name} className="span-2">
@@ -111,14 +116,14 @@ export function ObjectiveForm({ id, parentId, actor, onClose }) {
           {(props) => <input {...props} type="date" className="input" value={values.due} onChange={set('due')} />}
         </Field>
         <Field label="Peso" error={errors.weight} hint="Frente a los objetivos de su mismo nivel">
-          {(props) => <input {...props} type="number" min="0" max="100" className="input" value={values.weight} onChange={set('weight')} />}
+          {(props) => <input {...props} type="number" min="0" max="100" className="input" value={values.weight} onChange={set('weight')} onWheel={leaveOnWheel} />}
         </Field>
         {editsProgress ? (
           <Field label="Avance (%)" error={errors.progress}>
-            {(props) => <input {...props} type="number" min="0" max="100" className="input" value={values.progress} onChange={set('progress')} />}
+            {(props) => <input {...props} type="number" min="0" max="100" className="input" value={values.progress} onChange={set('progress')} onWheel={leaveOnWheel} />}
           </Field>
         ) : (
-          <p className="field-note">El avance se calcula con sus sub objetivos incluidos.</p>
+          <p className="field-note">El avance se calcula con sus subobjetivos incluidos.</p>
         )}
         {isRoot && (
           <>

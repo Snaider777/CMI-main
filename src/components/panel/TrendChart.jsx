@@ -77,15 +77,17 @@ export function TrendChart({ points, label }) {
       </div>
       <details className="data-details">
         <summary>Ver los datos en tabla</summary>
-        <table className="data-table">
-          <caption className="sr-only">{label}</caption>
-          <thead><tr><th scope="col">Mes</th><th scope="col">Real</th><th scope="col">Plan</th></tr></thead>
-          <tbody>
-            {points.map((p) => (
-              <tr key={p.month}><th scope="row">{monthYear(p.month)}</th><td>{percent(p.real)}</td><td>{percent(p.plan)}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <caption className="sr-only">{label}</caption>
+            <thead><tr><th scope="col">Mes</th><th scope="col">Real</th><th scope="col">Plan</th></tr></thead>
+            <tbody>
+              {points.map((p) => (
+                <tr key={p.month}><th scope="row">{monthYear(p.month)}</th><td>{percent(p.real)}</td><td>{percent(p.plan)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </div>
   );

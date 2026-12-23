@@ -61,9 +61,10 @@ function Relations({ title, items, onSelect }) {
   );
 }
 
-export function StrategyMap({ objectives, cutoff, selected, onSelect }) {
+export function StrategyMap({ objectives, cutoff, selected, start, onSelect }) {
   const canvas = useRef(null);
   const cards = useRef(new Map());
+  const detail = useRef(null);
   const [layout, setLayout] = useState({ width: 0, height: 0, boxes: {} });
   const [hovered, setHovered] = useState(null);
 
@@ -94,6 +95,11 @@ export function StrategyMap({ objectives, cutoff, selected, onSelect }) {
   const edgeLit = ({ from, to }) =>
     !chain || (inside(chain.causes, from) && inside(chain.causes, to)) || (inside(chain.effects, from) && inside(chain.effects, to));
   const current = objectives.find((o) => o.id === selected);
+  /** El botón que se tocó desaparece al cambiar de objetivo, así que el foco pasa a sus relaciones. */
+  const follow = (id) => {
+    onSelect(id);
+    requestAnimationFrame(() => detail.current?.focus({ preventScroll: true }));
+  };
   const causesOf = (id) => objectives.filter((o) => o.drives?.includes(id)).map((o) => o.id);
 
   return (
@@ -153,15 +159,21 @@ export function StrategyMap({ objectives, cutoff, selected, onSelect }) {
         </div>
       </div>
       {current && (
-        <section className="map-detail" aria-label={`Relaciones del objetivo ${current.id}`}>
+        <section ref={detail} tabIndex={-1} className="map-detail" aria-label={`Relaciones del objetivo ${current.id}`}>
           <div>
             <h3><span className="code">{current.id}</span> {current.name}</h3>
             <p>{current.target}</p>
             <Link to={`/objetivo/${current.id}`} className="text-link">Abrir objetivo <ArrowRight aria-hidden="true" /></Link>
           </div>
-          <Relations title="Lo sostienen" items={names(causesOf(current.id), objectives)} onSelect={onSelect} />
-          <Relations title="Impulsa a" items={names(current.drives ?? [], objectives)} onSelect={onSelect} />
+          <Relations title="Lo sostienen" items={names(causesOf(current.id), objectives)} onSelect={follow} />
+          <Relations title="Impulsa a" items={names(current.drives ?? [], objectives)} onSelect={follow} />
         </section>
+      )}
+      {!current && start && (
+        <p className="map-start">
+          De los objetivos {start.status.id === 'atrasado' ? 'atrasados' : 'en riesgo'}, el {start.node.id} es el que alcanza a más objetivos.{' '}
+          <button type="button" className="chip" onClick={() => follow(start.node.id)}>Ver su cadena</button>
+        </p>
       )}
     </>
   );

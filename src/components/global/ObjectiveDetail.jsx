@@ -6,8 +6,8 @@ import { EmptyState, Field, Meter, PageHeader, StatusBadge } from '../ui';
 import { TaskList } from '../TaskList';
 import { useObjectiveActions } from '../../hooks/useObjectiveActions';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import { date, dateTime, dueText, percent, plural } from '../../lib/format';
-import { contributions, daysUntil, findNode, flatten, isLeaf, plannedOf, progressOf, statusOf } from '../../lib/objectives';
+import { date, dateTime, dueText, percent, plural, share as formatShare } from '../../lib/format';
+import { contributions, daysUntil, findNode, flatten, isLeaf, plannedOf, progressOf, shareOf, statusOf } from '../../lib/objectives';
 import { objectiveTrend } from '../../lib/trend';
 import { useStore, useToast } from '../../state/context';
 import NotFoundPage from '../../pages/NotFoundPage';
@@ -15,12 +15,15 @@ import NotFoundPage from '../../pages/NotFoundPage';
 function Summary({ node, parents, tasks }) {
   const { state } = useStore();
   const root = parents[0] ?? node;
+  const parent = parents.at(-1);
+  const share = shareOf(state.objectives, node.id);
+  const weighs = share ? `${parent ? `${formatShare(share.ofParent)} del objetivo ${parent.id}, ` : ''}${formatShare(share.ofTotal)} del total` : 'No cuenta para el total';
   const facts = [
     ['Responsable', node.owner],
     ['Meta', node.target || 'Sin definir'],
     ['Periodo', `${date(node.start)} a ${date(node.due)}`],
-    ['Peso', `${node.weight} frente a los objetivos de su nivel`],
-    ['Cuenta para el total', node.include ? 'Sí' : 'No'],
+    ['Peso', weighs],
+    ['Cuenta para el total', share ? 'Sí' : 'No'],
   ];
   const related = (list) =>
     list.length ? (
@@ -71,11 +74,11 @@ function SubObjectives({ node, onCreate, canCreate }) {
   const { state } = useStore();
   const parts = contributions(node.children ?? []);
   const button = canCreate && (
-    <button type="button" className="button button-quiet" onClick={onCreate}><Plus aria-hidden="true" /> Crear sub objetivo</button>
+    <button type="button" className="button button-quiet" onClick={onCreate}><Plus aria-hidden="true" /> Crear subobjetivo</button>
   );
   if (!parts.length) {
     return (
-      <EmptyState title="Este objetivo no tiene sub objetivos">
+      <EmptyState title="Este objetivo no tiene subobjetivos">
         <p>Su avance se escribe a mano. Si lo divides, se calculará con sus partes.</p>
         {button}
       </EmptyState>
@@ -89,9 +92,9 @@ function SubObjectives({ node, onCreate, canCreate }) {
       </div>
       <div className="data-table-wrap">
         <table className="data-table contribution-table">
-          <caption className="sr-only">Aporte de cada sub objetivo al avance de {node.id}</caption>
+          <caption className="sr-only">Aporte de cada subobjetivo al avance de {node.id}</caption>
           <thead>
-            <tr><th scope="col">Sub objetivo</th><th scope="col">Avance</th><th scope="col">Pesa</th><th scope="col">Aporta, en puntos</th></tr>
+            <tr><th scope="col">Subobjetivo</th><th scope="col">Avance</th><th scope="col">Pesa</th><th scope="col">Aporta, en puntos</th></tr>
           </thead>
           <tbody>
             {parts.map(({ node: child, progress, counts, share, points }) => (
@@ -224,7 +227,7 @@ export default function ObjectiveDetail() {
 
       <nav aria-label="Secciones del objetivo" className="tabs">
         <NavLink to={base} end>Resumen</NavLink>
-        <NavLink to={`${base}/sub-objetivos`}>Sub objetivos <span className="tab-count">{node.children?.length ?? 0}</span></NavLink>
+        <NavLink to={`${base}/sub-objetivos`}>Subobjetivos <span className="tab-count">{node.children?.length ?? 0}</span></NavLink>
         <NavLink to={`${base}/actividad`}>Actividad</NavLink>
       </nav>
 
@@ -232,7 +235,7 @@ export default function ObjectiveDetail() {
         <Route index element={<Summary node={node} parents={parents} tasks={tasks} />} />
         <Route path="sub-objetivos" element={<SubObjectives node={node} canCreate={can('crear')} onCreate={() => actions.create(id)} />} />
         <Route path="actividad" element={<Activity key={id} node={node} canWrite={can('editar')} />} />
-        <Route path="*" element={<NotFoundPage title="Esa sección no existe" text={`El objetivo ${id} tiene resumen, ${plural(node.children?.length ?? 0, 'sub objetivo', 'sub objetivos')} y actividad.`} nested />} />
+        <Route path="*" element={<NotFoundPage title="Esa sección no existe" text={`El objetivo ${id} tiene resumen, ${plural(node.children?.length ?? 0, 'subobjetivo', 'subobjetivos')} y actividad.`} nested />} />
       </Routes>
       {actions.dialogs}
     </>

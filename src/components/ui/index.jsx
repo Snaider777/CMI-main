@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { CheckCircle2, CircleAlert, CircleDashed, OctagonAlert, TrendingUp } from 'lucide-react';
+import { CheckCircle2, CircleAlert, CircleDashed, ClockAlert, TrendingUp, TriangleAlert } from 'lucide-react';
 
-const STATUS_ICON = { cumplido: CheckCircle2, ruta: TrendingUp, riesgo: CircleAlert, atrasado: OctagonAlert, nada: CircleDashed };
+const STATUS_ICON = { cumplido: CheckCircle2, ruta: TrendingUp, riesgo: TriangleAlert, atrasado: ClockAlert, nada: CircleDashed };
 
 export function StatusBadge({ status }) {
   const Icon = STATUS_ICON[status.id];
@@ -25,7 +25,8 @@ export function Meter({ value, planned, tone = 'brand', className = '' }) {
   );
 }
 
-export function Field({ label, hint, error, children, className = '' }) {
+/** Con announce el error se lee en voz alta al aparecer. Hace falta donde el foco no vuelve al campo. */
+export function Field({ label, hint, error, announce = false, children, className = '' }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -36,7 +37,7 @@ export function Field({ label, hint, error, children, className = '' }) {
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {hint && <p id={hintId} className="field-hint">{hint}</p>}
       {error && (
-        <p id={errorId} className="field-error">
+        <p id={errorId} role={announce ? 'alert' : undefined} className="field-error">
           <CircleAlert aria-hidden="true" /> {error}
         </p>
       )}

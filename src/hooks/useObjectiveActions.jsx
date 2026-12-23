@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { ObjectiveForm } from '../components/ObjectiveForm';
-import { findNode, flatten, removeNode } from '../lib/objectives';
+import { findNode } from '../lib/objectives';
 import { useStore, useToast } from '../state/context';
 
 /**
@@ -9,27 +9,25 @@ import { useStore, useToast } from '../state/context';
  * Devuelve las acciones y los diálogos ya listos para dibujar.
  */
 export function useObjectiveActions({ onDeleted, focusAfterDelete } = {}) {
-  const { state, dispatch, actor } = useStore();
+  const { state, dispatch, actor, undo } = useStore();
   const toast = useToast();
   const [dialog, setDialog] = useState(null);
   const close = () => setDialog(null);
 
   function remove(id) {
-    const { removed } = removeNode(state.objectives, id);
-    const ids = new Set(flatten([removed.node]).map((r) => r.node.id));
-    const tasks = state.tasks.filter((t) => ids.has(t.objectiveId));
+    const { name } = findNode(state.objectives, id).node;
     close();
     dispatch({ type: 'objective/delete', id });
     onDeleted?.();
     // Después de cerrar el diálogo, que devuelve el foco a un botón que ya no existe.
     requestAnimationFrame(() =>
-      toast.show(`Se eliminó ${id}, ${removed.node.name}.`, {
+      toast.show(`Se eliminó ${id}, ${name}.`, {
         returnFocus: focusAfterDelete,
         action: {
           label: 'Deshacer',
           run: () => {
-            dispatch({ type: 'objective/restore', removed, tasks });
-            requestAnimationFrame(() => toast.show(`Se recuperó ${id}, ${removed.node.name}.`));
+            undo();
+            requestAnimationFrame(() => toast.show(`Se recuperó ${id}, ${name}.`));
           },
         },
       }),

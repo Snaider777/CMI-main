@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Bell, CheckCheck, CircleAlert, CircleCheck, OctagonAlert } from 'lucide-react';
+import { Bell, CheckCheck, CircleCheck, ClockAlert, TriangleAlert } from 'lucide-react';
 import { EmptyState, PageHeader } from '../components/ui';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { dateTime, plural } from '../lib/format';
 import { useStore, useToast } from '../state/context';
 
-const ICON = { ok: CircleCheck, warn: CircleAlert, danger: OctagonAlert, brand: Bell };
+const ICON = { ok: CircleCheck, warn: TriangleAlert, danger: ClockAlert, brand: Bell };
 
 export default function NotificationsPage() {
   usePageTitle('Notificaciones');
@@ -13,7 +13,7 @@ export default function NotificationsPage() {
   const toast = useToast();
   const unread = state.notifications.filter((n) => !n.read).length;
   return (
-    <>
+    <div className="page-narrow">
       <PageHeader title="Notificaciones" intro={unread ? plural(unread, 'aviso sin leer', 'avisos sin leer') : 'Todo leído'}>
         {unread > 0 && (
           <button
@@ -53,6 +53,6 @@ export default function NotificationsPage() {
           })}
         </ul>
       )}
-    </>
+    </div>
   );
 }

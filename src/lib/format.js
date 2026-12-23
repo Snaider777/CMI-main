@@ -5,6 +5,8 @@ const monthLong = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeri
 const stamp = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export const percent = (value) => (value === null || value === undefined ? 'Sin datos' : `${Math.round(value)}%`);
+/** Un decimal como máximo, para proporciones chicas. */
+export const share = (value) => `${Number(value.toFixed(1))}%`;
 export const date = (iso) => dateOnly.format(new Date(`${iso}T00:00:00Z`));
 export const dateTime = (iso) => stamp.format(new Date(iso));
 export const month = (ym) => monthOnly.format(new Date(`${ym}-01T00:00:00Z`)).replace('.', '');

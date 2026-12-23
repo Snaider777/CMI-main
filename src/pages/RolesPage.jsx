@@ -19,7 +19,7 @@ export default function RolesPage() {
   }
 
   return (
-    <>
+    <div className="page-narrow">
       <PageHeader title="Roles y permisos" intro={allowed ? 'Lo que marques aquí cambia de inmediato lo que cada cuenta puede hacer.' : 'Tu rol puede ver los permisos, pero no cambiarlos.'}>
         {allowed && <Link to="/usuarios/nuevo" className="button"><UserPlus aria-hidden="true" /> Crear usuario</Link>}
       </PageHeader>
@@ -99,6 +99,6 @@ export default function RolesPage() {
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

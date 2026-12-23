@@ -19,23 +19,18 @@ describe('reducer', () => {
     const state = seedState();
     expect(reducer(state, { type: 'objective/edit', id: '7.2', changes: { progress: 36 }, actor })).toBe(state);
   });
-  it('borra con sus tareas y al deshacer queda como antes', () => {
+  it('borra con todo lo que tiene dentro y con sus tareas', () => {
     const state = seedState();
-    const found = findNode(state.objectives, '3');
     const tasks = state.tasks.filter((t) => t.objectiveId.startsWith('3.'));
     const without = reducer(state, { type: 'objective/delete', id: '3' });
     expect(findNode(without.objectives, '3.1.2')).toBeNull();
     expect(without.tasks).toHaveLength(state.tasks.length - tasks.length);
-    const back = reducer(without, { type: 'objective/restore', removed: { node: found.node, parentId: null, index: 2 }, tasks });
-    expect(back.objectives).toEqual(state.objectives);
-    expect(back.tasks.map((t) => t.id).sort()).toEqual(state.tasks.map((t) => t.id).sort());
-    expect(back.usedIds).toEqual([]);
   });
   it('un código borrado no se vuelve a entregar', () => {
     const next = reducer(seedState(), { type: 'objective/delete', id: '10' });
     expect(previewId(next, null)).toBe('11');
   });
-  it('un sub objetivo nuevo entra en el cálculo de su padre', () => {
+  it('un subobjetivo nuevo entra en el cálculo de su padre', () => {
     const values = { name: 'Nuevo', owner: 'X', target: '', weight: 100, progress: 0, start: '2026-01-12', due: '2026-12-11' };
     const next = reducer(seedState(), { type: 'objective/create', parentId: '9', values, actor });
     expect(findNode(next.objectives, '9.3').node.name).toBe('Nuevo');

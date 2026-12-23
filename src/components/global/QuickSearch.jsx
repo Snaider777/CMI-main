@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog } from '../ui/Dialog';
 import { flatten } from '../../lib/objectives';
@@ -32,6 +32,11 @@ export function QuickSearch({ onClose }) {
     if (!query.trim()) return pages;
     return [...objectives, ...tasks, ...pages].filter((r) => matches(`${r.code ?? ''} ${r.text} ${r.extra ?? ''}`, query)).slice(0, 12);
   }, [state.objectives, state.tasks, query]);
+
+  // El foco se queda en el campo, así que el navegador no desplaza la lista por su cuenta.
+  useEffect(() => {
+    document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, listId, results]);
 
   const go = (item) => {
     if (!item) return;
@@ -77,7 +82,8 @@ export function QuickSearch({ onClose }) {
             id={optionId(index)}
             role="option"
             aria-selected={index === active}
-            onPointerMove={() => setActive(index)}
+            // Sin movimiento real es la lista la que pasó por debajo del puntero.
+            onPointerMove={(event) => (event.movementX || event.movementY) && setActive(index)}
             onClick={() => go(item)}
           >
             <span className="search-kind">{item.kind}</span>

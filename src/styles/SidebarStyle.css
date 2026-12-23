@@ -191,6 +191,7 @@
   display: none;
   align-items: center;
   gap: 0.25rem;
+  min-height: 3.75rem;
   padding: 0.5rem 0.75rem;
 }
 .mobile-bar .brand {
@@ -214,6 +215,12 @@
 }
 .drawer-body :is(.nav-link, .search-button) {
   min-height: 2.75rem;
+}
+@media (pointer: coarse) {
+  .nav-link,
+  .search-button {
+    min-height: 2.75rem;
+  }
 }
 @media (max-width: 61.99rem) {
   .sidebar {

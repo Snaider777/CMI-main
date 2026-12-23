@@ -9,7 +9,7 @@ All the data is made up. It does not describe the real university, it has no nam
 ## What you can do
 
 - Follow 34 objectives in a tree table with sorting, search, filters and editing inside the cell
-- Create, edit and delete objectives in dialogs, and undo a deletion
+- Create, edit and delete objectives in dialogs, and undo your latest changes
 - See in the strategy map which objectives push others forward. Focus one and its whole chain lights up
 - Read the same relations as a list, which is the first view on phones
 - Compare progress against the plan by perspective and month by month
@@ -80,18 +80,18 @@ Todos los datos son inventados. No describen a la universidad real, no incluyen 
 ### Qué puedes hacer
 
 - Seguir 34 objetivos en una tabla en árbol con orden, búsqueda, filtros y edición en la celda
-- Crear, editar y eliminar objetivos en diálogos, y deshacer lo eliminado
+- Crear, editar y eliminar objetivos en diálogos, y deshacer los últimos cambios
 - Ver en el mapa estratégico qué objetivos impulsan a otros. Al enfocar uno se ilumina toda su cadena
 - Leer las mismas relaciones en una lista, que es la vista inicial en el teléfono
 - Comparar el avance contra el plan por perspectiva y mes a mes
-- Abrir un objetivo para ver sus sub objetivos, sus tareas y un historial que se escribe solo
+- Abrir un objetivo para ver sus subobjetivos, sus tareas y un historial que se escribe solo
 - Terminar y reabrir tareas, crear usuarios y cambiar lo que puede hacer cada rol
 - Elegir tema claro, oscuro o del sistema, y una tabla cómoda o compacta
 
 ### Cómo se calcula el avance
 
-- Un objetivo sin sub objetivos conserva el porcentaje que escribas
-- Un objetivo con sub objetivos toma el promedio de los incluidos, y cada uno cuenta según su peso
+- Un objetivo sin subobjetivos conserva el porcentaje que escribas
+- Un objetivo con subobjetivos toma el promedio de los incluidos, y cada uno cuenta según su peso
 - Los que no están incluidos, o pesan cero, no cuentan
 - El total institucional aplica la misma regla a los objetivos principales
 - El plan es una línea recta entre la fecha de inicio y la de cierre. Con más de 10 puntos por debajo está en riesgo, y con más de 25, o con la fecha vencida, está atrasado
